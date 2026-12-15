@@ -3,7 +3,9 @@ package com.jacky8399.fakesnow;
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketListener;
 import com.comphenix.protocol.utility.MinecraftVersion;
-import com.jacky8399.fakesnow.v1_21_10_R1.PacketListener_v1_21_10_R1;
+import com.jacky8399.fakesnow.v26_2.PacketListener_v26_2;
+import com.jacky8399.fakesnow.v26_3.PacketListener_v26_3;
+import com.jacky8399.fakesnow.v26_4.PacketListener_v26_4;
 import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
@@ -39,10 +41,12 @@ public final class FakeSnow extends JavaPlugin {
     @Override
     public void onEnable() {
         String bukkitVersion = Bukkit.getServer().getBukkitVersion();
-        if (!MinecraftVersion.getCurrentVersion().isAtLeast(new MinecraftVersion("1.21"))) {
-            throw new IllegalStateException("Only Minecraft 1.21.9-1.21.11 is supported");
-        } if (Stream.of("1.21.9", "1.21.10", "1.21.11").anyMatch(bukkitVersion::startsWith)) {
-            packetListener = new PacketListener_v1_21_10_R1(this); // 1.21.6 - 1.21.8
+        if (Stream.of("26.4").anyMatch(bukkitVersion::startsWith)) {
+            packetListener = new PacketListener_v26_4(this);
+        } else if (Stream.of("26.3").anyMatch(bukkitVersion::startsWith)) {
+            packetListener = new PacketListener_v26_3(this);
+        } else if (Stream.of("26.2").anyMatch(bukkitVersion::startsWith)) {
+            packetListener = new PacketListener_v26_2(this);
         } else {
             throw new IllegalStateException("Unsupported version " + bukkitVersion);
         }
@@ -86,3 +90,4 @@ public final class FakeSnow extends JavaPlugin {
         return INSTANCE;
     }
 }
+

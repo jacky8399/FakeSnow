@@ -8,5 +8,8 @@ pluginManagement {
 rootProject.name = "FakeSnow"
 include("common")
 //include("v1_21_5_R1")
-include("v1_21_10_R1")
+include("v26_2")
+include("v26_3")
+include("v26_4")
+
 

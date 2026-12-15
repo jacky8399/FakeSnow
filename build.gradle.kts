@@ -1,18 +1,18 @@
-import xyz.jpenilla.runpaper.task.RunServer
+
 
 plugins {
-    id("com.gradleup.shadow") version "9.0.0-beta4"
+    id("com.gradleup.shadow") version "9.6.1"
     id("java-library")
-    id("io.papermc.paperweight.userdev") version "2.0.0-beta.18" apply false
-    id("xyz.jpenilla.run-paper") version "3.0.0-beta.1"
+    id("io.papermc.paperweight.userdev") version "2.0.0-beta.24" apply false
+
 }
 
 group = "com.jacky8399"
-version = "1.4.1.1"
+version = "1.4.2-26.4"
 
 java {
     toolchain {
-        languageVersion = JavaLanguageVersion.of(21)
+        languageVersion = JavaLanguageVersion.of(25)
     }
 }
 
@@ -23,17 +23,20 @@ allprojects {
     repositories {
         mavenCentral()
         maven("https://maven.enginehub.org/repo/")
+        maven("https://repo.papermc.io/repository/maven-public/")
     }
 }
 
 dependencies {
-    compileOnly("io.papermc.paper:paper-api:1.21.10-R0.1-SNAPSHOT")
+    compileOnly("io.papermc.paper:paper-api:26.3.build.273-stable")
     implementation(project(":common"))
 
 //    implementation(project(":v1_21_5_R1", configuration = "reobf"))
-    implementation(project(":v1_21_10_R1"))
+    implementation(project(":v26_2"))
+    implementation(project(":v26_3"))
+    implementation(project(":v26_4"))
 
-    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.15")
+    compileOnly("com.sk89q.worldguard:worldguard-bukkit:7.0.19")
     implementation("org.bstats:bstats-bukkit:3.0.0")
     compileOnly("net.dmulloy2:ProtocolLib:5.4.0")
 }
@@ -45,7 +48,8 @@ tasks {
     }
 
     processResources {
-        val props = mapOf("version" to version)
+        val props = mapOf("version" to version.toString())
+        inputs.properties(props)
         filteringCharset = "UTF-8"
         filesMatching("plugin.yml") {
             expand(props)
@@ -54,7 +58,7 @@ tasks {
 
     compileJava {
         options.encoding = "UTF-8"
-        options.release.set(21)
+        options.release.set(25)
     }
 
     shadowJar {
@@ -64,31 +68,5 @@ tasks {
     }
 }
 
-tasks.runServer {
-    minecraftVersion("1.21.10")
-    downloadPlugins {
-        github("dmulloy2", "ProtocolLib", "5.4.0", "ProtocolLib.jar")
-        modrinth("worldedit", "5T0Vw5PH") // 7.4.0 beta 1 version id for Bukkit
-        modrinth("worldguard", "7.0.15-beta-01")
-    }
-    jvmArgs(
-//        "-XX:+AllowEnhancedClassRedefinition",
-        "-Dnet.kyori.ansi.colorLevel=truecolor",
-    )
-}
 
-tasks.register("runServer1_21_6", RunServer::class) {
-    minecraftVersion("1.21.11")
-    downloadPlugins {
-        github("dmulloy2", "ProtocolLib", "dev-build", "ProtocolLib.jar")
-        modrinth("worldedit", "XlUIRmF8") // 7.3.18 version id for Bukkit
-        modrinth("worldguard", "7.0.15")
-    }
-    jvmArgs(
-//        "-XX:+AllowEnhancedClassRedefinition",
-        "-Dnet.kyori.ansi.colorLevel=truecolor",
-    )
-    pluginJars.from(tasks.shadowJar.flatMap { it.archiveFile })
-    runDirectory = layout.projectDirectory.dir("run1_21_6")
-    systemProperties["Paper.IgnoreJavaVersion"] = true
-}
+
