@@ -6,14 +6,14 @@ import com.comphenix.protocol.events.PacketAdapter;
 import com.comphenix.protocol.events.PacketEvent;
 import org.bukkit.plugin.Plugin;
 
-import java.util.List;
+import java.util.Collections;
 import java.util.logging.Logger;
 
 public abstract class PacketListener extends PacketAdapter {
     protected final Plugin plugin;
     protected final Logger logger;
     public PacketListener(Plugin plugin) {
-        super(plugin, ListenerPriority.NORMAL, List.of(PacketType.Play.Server.MAP_CHUNK));
+        super(plugin, ListenerPriority.NORMAL, Collections.singletonList(PacketType.Play.Server.MAP_CHUNK));
         this.plugin = plugin;
         this.logger = plugin.getLogger();
     }
