@@ -2,17 +2,14 @@ package com.jacky8399.fakesnow;
 
 import com.comphenix.protocol.ProtocolLibrary;
 import com.comphenix.protocol.events.PacketListener;
-import com.comphenix.protocol.utility.MinecraftVersion;
-import com.jacky8399.fakesnow.v26_2.PacketListener_v26_2;
-import com.jacky8399.fakesnow.v26_3.PacketListener_v26_3;
-import com.jacky8399.fakesnow.v26_4.PacketListener_v26_4;
-import net.kyori.adventure.text.logger.slf4j.ComponentLogger;
 import org.bstats.bukkit.Metrics;
 import org.bukkit.Bukkit;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.plugin.java.JavaPlugin;
 import org.bukkit.scheduler.BukkitTask;
 
-import java.util.stream.Stream;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 public final class FakeSnow extends JavaPlugin {
     CacheHandler cacheHandler;
@@ -20,20 +17,20 @@ public final class FakeSnow extends JavaPlugin {
     @Override
     public void onLoad() {
         INSTANCE = this;
-        logger = getComponentLogger();
+        logger = getLogger();
         if (Bukkit.getPluginManager().getPlugin("WorldGuard") != null) {
             try {
                 WorldGuardCacheHandler.tryAddFlag();
                 cacheHandler = new WorldGuardCacheHandler();
             } catch (Throwable ex) {
                 // WorldGuard not installed
-                logger.error("Detected WorldGuard running, but failed to register WorldGuard flag!", ex);
+                logger.log(Level.SEVERE, "Detected WorldGuard running, but failed to register WorldGuard flag!", ex);
             }
         }
     }
 
     private static FakeSnow INSTANCE;
-    public ComponentLogger logger;
+    public Logger logger;
 
     private BukkitTask regionRefreshTask;
     private PacketListener packetListener;
@@ -41,19 +38,28 @@ public final class FakeSnow extends JavaPlugin {
     @Override
     public void onEnable() {
         String bukkitVersion = Bukkit.getServer().getBukkitVersion();
-        if (Stream.of("26.4").anyMatch(bukkitVersion::startsWith)) {
-            packetListener = new PacketListener_v26_4(this);
-        } else if (Stream.of("26.3").anyMatch(bukkitVersion::startsWith)) {
-            packetListener = new PacketListener_v26_3(this);
-        } else if (Stream.of("26.2").anyMatch(bukkitVersion::startsWith)) {
-            packetListener = new PacketListener_v26_2(this);
-        } else {
-            throw new IllegalStateException("Unsupported version " + bukkitVersion);
+        String listenerName = VersionSupport.findListener(bukkitVersion);
+        if (listenerName == null) {
+            logger.severe("Unsupported server version " + bukkitVersion + ". " + VersionSupport.SUPPORTED_VERSIONS);
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
+        }
+        try {
+            // Loaded by name so that classes compiled for newer Java versions are never touched on older servers
+            packetListener = (PacketListener) Class.forName(listenerName)
+                    .getConstructor(Plugin.class)
+                    .newInstance(this);
+        } catch (Throwable ex) {
+            logger.log(Level.SEVERE, "Failed to load " + listenerName + " for server version " + bukkitVersion, ex);
+            Bukkit.getPluginManager().disablePlugin(this);
+            return;
         }
         logger.info("Using " + packetListener.getClass().getSimpleName());
 
         Bukkit.getPluginManager().registerEvents(new Events(), this);
-        getCommand("fakesnow").setExecutor(new CommandFakesnow());
+        CommandFakesnow command = new CommandFakesnow();
+        getCommand("fakesnow").setExecutor(command);
+        getCommand("fakesnow").setTabCompleter(command);
         ProtocolLibrary.getProtocolManager().addPacketListener(packetListener);
 
         saveDefaultConfig();
@@ -70,6 +76,8 @@ public final class FakeSnow extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        if (packetListener != null)
+            ProtocolLibrary.getProtocolManager().removePacketListener(packetListener);
         WeatherCache.worldCache.clear();
     }
 
@@ -90,4 +98,3 @@ public final class FakeSnow extends JavaPlugin {
         return INSTANCE;
     }
 }
-

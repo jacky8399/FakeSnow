@@ -260,6 +260,19 @@ public class PacketListener_v1_21_10_R1 extends PacketListener {
             fakeBiomesSizes[i] = fakeBiomesSize;
         }
 
+        // Only copy from the packet if the sizes above add up to it exactly. They don't when the chunk
+        // changed after the packet was built, or where getSerializedSize() is off (1.18 - 1.20.1, 1.21.5).
+        // In that case rebuild the packet from the chunk instead, like use-fast-packet-handler: false.
+        int expectedOriginalSize = 0;
+        for (int i = 0; i < numOfSections; i++)
+            expectedOriginalSize += 2 + statesSizes[i] + biomesSizes[i];
+        if (expectedOriginalSize != buffer.length) {
+            if (Config.debug)
+                logger.info("Chunk (" + x + ", " + z + ") packet doesn't match the chunk sections (" + buffer.length + " != " + expectedOriginalSize + "), using the slow handler");
+            updatePacketOld(event);
+            return;
+        }
+
         byte[] newBuffer = new byte[newBufferSize];
 
         ByteBuf byteBuf = Unpooled.wrappedBuffer(newBuffer);

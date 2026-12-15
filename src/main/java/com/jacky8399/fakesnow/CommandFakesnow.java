@@ -24,7 +24,7 @@ public class CommandFakesnow implements TabExecutor {
             return true;
         }
         switch (args[0]) {
-            case "refreshregions" -> {
+            case "refreshregions": {
                 Map<World, WeatherType> worldWeather = WeatherCache.worldCache.entrySet().stream()
                         .filter(entry -> entry.getValue().globalWeather() != null)
                         .collect(Collectors.toMap(Map.Entry::getKey, entry -> entry.getValue().globalWeather()));
@@ -34,7 +34,7 @@ public class CommandFakesnow implements TabExecutor {
                     WeatherType newWeather = worldCache.globalWeather();
                     if (newWeather != worldWeather.get(world)) {
                         // __global__ has changed, refresh the whole world
-                        for (var chunk : world.getLoadedChunks()) {
+                        for (org.bukkit.Chunk chunk : world.getLoadedChunks()) {
                             world.refreshChunk(chunk.getX(), chunk.getZ());
                         }
                     } else {
@@ -59,7 +59,7 @@ public class CommandFakesnow implements TabExecutor {
                 );
                 return true;
             }
-            case "realbiome" -> {
+            case "realbiome": {
                 Location location;
                 if (args.length >= 4) {
                     try {
@@ -85,7 +85,7 @@ public class CommandFakesnow implements TabExecutor {
                         location.getBlock().getBiome().getKey());
                 return true;
             }
-            case "reload" -> {
+            case "reload": {
                 FakeSnow.get().reloadConfig();
                 sender.sendMessage(ChatColor.GREEN + "Configuration reloaded.");
                 return true;
@@ -98,20 +98,18 @@ public class CommandFakesnow implements TabExecutor {
     @Override
     public List<String> onTabComplete(@NotNull CommandSender sender, @NotNull Command command, @NotNull String alias, String[] args) {
         if (args.length <= 1) {
-            return List.of("refreshregions", "realbiome", "reload");
-        } else if ("realbiome".equals(args[0]) && args.length <= 5 && sender instanceof Player player) {
+            return Arrays.asList("refreshregions", "realbiome", "reload");
+        } else if ("realbiome".equals(args[0]) && args.length <= 5 && sender instanceof Player) {
             // position of player
-            Location location = player.getLocation();
-
-            return Collections.singletonList(switch (args.length) {
-                case 2 -> ""+location.getBlockX();
-                case 3 -> ""+location.getBlockY();
-                case 4 -> ""+location.getBlockZ();
-                case 5 -> location.getWorld().getName();
-                default -> throw new IllegalArgumentException();
-            });
+            Location location = ((Player) sender).getLocation();
+            switch (args.length) {
+                case 2: return Collections.singletonList("" + location.getBlockX());
+                case 3: return Collections.singletonList("" + location.getBlockY());
+                case 4: return Collections.singletonList("" + location.getBlockZ());
+                default: return Collections.singletonList(location.getWorld().getName());
+            }
         } else {
-            return List.of();
+            return Collections.emptyList();
         }
     }
 }

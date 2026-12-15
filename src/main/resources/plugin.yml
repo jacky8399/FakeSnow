@@ -1,14 +1,14 @@
 name: FakeSnow
 version: '${version}'
 main: com.jacky8399.fakesnow.FakeSnow
-api-version: 1.21
+api-version: 1.16
 load: POSTWORLD
 depend:
   - ProtocolLib
 softdepend:
   - WorldGuard
 authors: [ jacky8399 ]
-description: Clientside snow effects
+description: Clientside snow effects (Paper 1.16.2 - 26.4)
 commands:
   fakesnow:
     permission: fakesnow.admin
